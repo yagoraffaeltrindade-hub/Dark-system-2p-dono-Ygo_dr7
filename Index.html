@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dark System 2P</title>
+
+<style>
+:root{
+    --cor:#bb86fc;
+}
+
+body{
+    margin:0;
+    background:black;
+    font-family:Segoe UI, sans-serif;
+    color:white;
+    overflow:hidden;
+}
+
+canvas{
+    position:fixed;
+    top:0;
+    left:0;
+    z-index:0;
+}
+
+.login, .container{
+    position:relative;
+    z-index:1;
+}
+
+/* LOGIN */
+.login{
+    position:absolute;
+    width:100%;
+    height:100%;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    flex-direction:column;
+    background:rgba(0,0,0,0.9);
+}
+
+.login input{
+    padding:10px;
+    border:none;
+    border-radius:6px;
+    margin:10px 0;
+    text-align:center;
+    font-size:16px;
+}
+
+.login button{
+    padding:10px 20px;
+    border:none;
+    border-radius:6px;
+    background:var(--cor);
+    font-weight:bold;
+    cursor:pointer;
+}
+
+/* PAINEL */
+.container{
+    display:none;
+    padding:20px;
+}
+
+h1{
+    text-align:center;
+    color:var(--cor);
+}
+
+.colunas{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:15px;
+}
+
+.coluna{
+    background:rgba(0,0,0,0.85);
+    border-radius:12px;
+    box-shadow:0 0 15px var(--cor);
+    overflow:hidden;
+}
+
+.titulo{
+    padding:12px;
+    background:var(--cor);
+    color:black;
+    font-weight:bold;
+    cursor:pointer;
+    text-align:center;
+}
+
+.conteudo{
+    max-height:0;
+    overflow:hidden;
+    transition:max-height 0.4s ease;
+    display:flex;
+    flex-direction:column;
+    padding:0 12px;
+}
+
+.coluna.ativa .conteudo{
+    max-height:500px;
+    padding:12px;
+}
+
+button{
+    padding:8px;
+    margin:4px 0;
+    border:none;
+    border-radius:6px;
+    background:var(--cor);
+    font-weight:bold;
+    cursor:pointer;
+    font-size:12px;
+}
+
+/* NOTIFICAÇÃO */
+.toast{
+    position:fixed;
+    top:20px;
+    right:20px;
+    background:#111;
+    padding:12px 18px;
+    border-radius:8px;
+    box-shadow:0 0 15px var(--cor);
+    opacity:0;
+    transform:translateY(-20px);
+    transition:0.4s;
+    z-index:999;
+}
+.toast.show{
+    opacity:1;
+    transform:translateY(0);
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="efeito"></canvas>
+
+<!-- LOGIN -->
+<div class="login" id="login">
+    <h2 style="color:var(--cor)">ACESSO RESTRITO</h2>
+    <input type="password" id="senha" placeholder="Digite a senha">
+    <button onclick="verificar()">ENTRAR</button>
+</div>
+
+<!-- PAINEL -->
+<div class="container" id="painel">
+    <h1>Dark System 2P</h1>
+
+    <div class="colunas">
+
+        <div class="coluna">
+            <div class="titulo" onclick="toggle(this)">CONFG</div>
+            <div class="conteudo">
+                <button onclick="otimizacao()">OTIMIZAÇÃO SUPREMA</button>
+                <button onclick="notificar('120 FPS ativado com sucesso')">120 FPS</button>
+                <button onclick="notificar('120HZ ativado com sucesso')">ATIVAR 120HZ</button>
+            </div>
+        </div>
+
+        <div class="coluna">
+            <div class="titulo" onclick="toggle(this)">OPÇÕES DO MÉTODO</div>
+            <div class="conteudo">
+                <button onclick="notificar('Travamento aplicado com sucesso')">TRAVAR NA CABEÇA</button>
+                <button onclick="notificar('Mira focada ativada com sucesso')">MIRA FOCADA</button>
+                <button onclick="notificar('Fake Lag ativado com sucesso')">FAKE LAG</button>
+                <button onclick="notificar('Método carregado com sucesso')">MÉTODO</button>
+            </div>
+        </div>
+
+        <div class="coluna">
+            <div class="titulo" onclick="toggle(this)">MÉTODOS SECRETOS</div>
+            <div class="conteudo">
+                <button onclick="notificar('Método do Biel aplicado com sucesso')">MÉTODO DO BIEL</button>
+                <button onclick="notificar('HS Fácil ativado com sucesso')">MÉTODO HS FÁCIL</button>
+                <button onclick="notificar('YG7 carregado com sucesso')">MÉTODO YG7</button>
+            </div>
+        </div>
+
+        <div class="coluna">
+            <div class="titulo" onclick="toggle(this)">CORES DO FUNDO</div>
+            <div class="conteudo">
+                <button onclick="mudarCor('#bb86fc')">ROXO</button>
+                <button onclick="mudarCor('#00bfff')">AZUL</button>
+                <button onclick="mudarCor('#00ff88')">VERDE</button>
+                <button onclick="mudarCor('#ffff00')">AMARELO</button>
+            </div>
+        </div>
+
+    </div>
+
+    <button style="margin-top:20px;" onclick="iniciar()">INICIAR</button>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+function verificar(){
+    if(document.getElementById("senha").value==="157"){
+        document.getElementById("login").style.display="none";
+        document.getElementById("painel").style.display="block";
+        notificar("Acesso liberado com sucesso");
+    }else{
+        notificar("Senha incorreta");
+    }
+}
+
+function toggle(el){
+    el.parentElement.classList.toggle("ativa");
+}
+
+function notificar(msg){
+    const toast=document.getElementById("toast");
+    toast.innerText=msg;
+    toast.classList.add("show");
+    setTimeout(()=>toast.classList.remove("show"),3000);
+}
+
+function otimizacao(){
+    notificar("Iniciando otimização...");
+    setTimeout(()=>notificar("OTIMIZAÇÃO SUPREMA concluída"),20000);
+}
+
+function iniciar(){
+    notificar("Sistema liberado");
+    setTimeout(()=>{
+        window.location.href="https://play.google.com/store/apps/details?id=com.dts.freefireth";
+    },3000);
+}
+
+function mudarCor(cor){
+    document.documentElement.style.setProperty('--cor',cor);
+    notificar("Cor alterada com sucesso");
+}
+
+/* EFEITO MATRIX */
+const canvas=document.getElementById("efeito");
+const ctx=canvas.getContext("2d");
+canvas.height=window.innerHeight;
+canvas.width=window.innerWidth;
+
+let letras="01".split("");
+let fonte=14;
+let colunas=canvas.width/fonte;
+let gotas=[];
+
+for(let x=0;x<colunas;x++) gotas[x]=1;
+
+function desenhar(){
+    ctx.fillStyle="rgba(0,0,0,0.05)";
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--cor');
+    ctx.font=fonte+"px monospace";
+
+    for(let i=0;i<gotas.length;i++){
+        let texto=letras[Math.floor(Math.random()*letras.length)];
+        ctx.fillText(texto,i*fonte,gotas[i]*fonte);
+
+        if(gotas[i]*fonte>canvas.height && Math.random()>0.975)
+            gotas[i]=0;
+
+        gotas[i]++;
+    }
+}
+
+setInterval(desenhar,33);
+</script>
+
+</body>
+          </html>
